@@ -2,7 +2,7 @@
 * @author: LTS
 * @date: 25-7-19 下午1:52
 * @version: 1.0
-* @description: 本文件中的函数均不涉及到MP4201结构体部分,均直接操纵寄存器
+* @description:
 ********************************************************************************/
 #include "MP4201Driver.h"
 
@@ -187,16 +187,24 @@ void get_mp4201_vin_info(hMP4201_t *mp4201)
     mp4201->read_info.Vin_read = (float)(vin & 0x3FF) * 0.0832f;
 }
 
-void get_mp4201_average_vin_info(hMP4201_t *mp4201)
+uint16_t get_mp4201_vin_reg_info(hMP4201_t *mp4201)
+{
+	uint16_t vin = 0;
+	MP4201_ReadWord(mp4201->Device_Address,READ_VIN_COMMAND_CODE, &vin);
+	return vin;
+}
+
+void get_mp4201_average_vin_info(hMP4201_t *mp4201, uint8_t count)
 {
     float vin_average = 0.0f;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < count; i++)
     {
         uint16_t vin = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_VIN_COMMAND_CODE, &vin);
         vin_average += (float)(vin & 0x3FF) * 0.0832f;
+		HAL_Delay(2);
     }
-    vin_average /= 5.0f;
+    vin_average /= (float)count;
     mp4201->read_info.Vin_read = vin_average;
 }
 
@@ -207,16 +215,26 @@ void get_mp4201_iin_info(hMP4201_t *mp4201)
     mp4201->read_info.Iin_read = (float)(iin & 0x3FF) * 0.043f;
 }
 
-void get_mp4201_average_iin_info(hMP4201_t *mp4201)
+uint16_t get_mp4201_iin_reg_info(hMP4201_t *mp4201)
 {
+	uint16_t iin = 0;
+	MP4201_ReadWord(mp4201->Device_Address,READ_IIN_COMMAND_CODE, &iin);
+	return iin;
+}
+
+void get_mp4201_average_iin_info(hMP4201_t *mp4201, uint8_t count)
+{
+	
     float iin_average = 0.0f;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < count; i++)
     {
         uint16_t iin = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_IIN_COMMAND_CODE, &iin);
+
         iin_average += (float)(iin & 0x3FF) * 0.043f;
+		HAL_Delay(2);
     }
-    iin_average /= 5.0f;
+    iin_average /= (float)count;
     mp4201->read_info.Iin_read = iin_average;
 }
 
@@ -227,16 +245,24 @@ void get_mp4201_vout_info(hMP4201_t *mp4201)
     mp4201->read_info.Vout_read = (float)(vout & 0x3FF) * 0.0832f;
 }
 
-void get_mp4201_average_vout_info(hMP4201_t *mp4201)
+uint16_t get_mp4201_vout_reg_info(hMP4201_t *mp4201)
+{
+	uint16_t vout = 0;
+	MP4201_ReadWord(mp4201->Device_Address,READ_VOUT_COMMAND_CODE, &vout);
+	return vout;
+}
+
+void get_mp4201_average_vout_info(hMP4201_t *mp4201, uint8_t count)
 {
     float vout_average = 0.0f;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < count; i++)
     {
         uint16_t vout = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_VOUT_COMMAND_CODE, &vout);
         vout_average += (float)(vout & 0x3FF) * 0.0832f;
+		HAL_Delay(2);
     }
-    vout_average /= 5.0f;
+    vout_average /= (float)count;
     mp4201->read_info.Vout_read = vout_average;
 }
 
@@ -247,16 +273,25 @@ void get_mp4201_iout_info(hMP4201_t *mp4201)
     mp4201->read_info.Iout_read = (float)(iout & 0x3FF) * 0.043f;
 }
 
-void get_mp4201_average_iout_info(hMP4201_t *mp4201)
+uint16_t get_mp4201_iout_reg_info(hMP4201_t *mp4201)
+{
+	uint16_t iout = 0;
+	MP4201_ReadWord(mp4201->Device_Address,READ_IOUT_COMMAND_CODE, &iout);
+	return iout;
+}
+
+
+void get_mp4201_average_iout_info(hMP4201_t *mp4201, uint8_t count)
 {
     float iout_average = 0.0f;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < count; i++)
     {
         uint16_t iout = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_IOUT_COMMAND_CODE, &iout);
         iout_average += (float)(iout & 0x3FF) * 0.043f;
+		HAL_Delay(2);
     }
-    iout_average /= 5.0f;
+    iout_average /= (float)count;
     mp4201->read_info.Iout_read = iout_average;
 }
 
@@ -267,16 +302,17 @@ void get_mp4201_temperature_info(hMP4201_t *mp4201)
     mp4201->read_info.Temperature_read = -272.48f + 1.07f * (float)temperature;
 }
 
-void get_mp4201_average_temperature_info(hMP4201_t *mp4201)
+void get_mp4201_average_temperature_info(hMP4201_t *mp4201, uint8_t count)
 {
     float temperature_average = 0.0f;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < count; i++)
     {
         uint16_t temperature = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_TEMPERATURE_COMMAND_CODE, &temperature);
         temperature_average += -272.48f + 1.07f * (float)temperature;
+		HAL_Delay(2);
     }
-    temperature_average /= 5.0f;
+    temperature_average /= (float)count;
     mp4201->read_info.Temperature_read = temperature_average;
 }
 

@@ -106,8 +106,9 @@ int main(void)
     /* USER CODE END WHILE */
 	
     /* USER CODE BEGIN 3 */
-	  get_mp4201_all_read_data_info(&MP4201);
-	  HAL_Delay(100);
+	get_mp4201_all_read_data_info(&MP4201, 5);
+	get_mp4201_status_info(&MP4201);
+    get_mp4201_status_temperature_info(&MP4201);
   }
   /* USER CODE END 3 */
 }

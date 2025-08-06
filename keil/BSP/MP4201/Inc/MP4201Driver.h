@@ -307,15 +307,16 @@ void get_mp4201_status_temperature_info(hMP4201_t *mp4201);
 
 
 void get_mp4201_vin_info(hMP4201_t *mp4201);
-void get_mp4201_average_vin_info(hMP4201_t *mp4201);
+void get_mp4201_average_vin_info(hMP4201_t *mp4201, uint8_t count);
 void get_mp4201_iin_info(hMP4201_t *mp4201);
-void get_mp4201_average_iin_info(hMP4201_t *mp4201);
+void get_mp4201_average_iin_info(hMP4201_t *mp4201, uint8_t count);
 void get_mp4201_vout_info(hMP4201_t *mp4201);
-void get_mp4201_average_vout_info(hMP4201_t *mp4201);
+void get_mp4201_average_vout_info(hMP4201_t *mp4201, uint8_t count);
 void get_mp4201_iout_info(hMP4201_t *mp4201);
-void get_mp4201_average_iout_info(hMP4201_t *mp4201);
+uint16_t get_mp4201_iout_reg_info(hMP4201_t *mp4201);
+void get_mp4201_average_iout_info(hMP4201_t *mp4201, uint8_t count);
 void get_mp4201_temperature_info(hMP4201_t *mp4201);
-void get_mp4201_average_temperature_info(hMP4201_t *mp4201);
+void get_mp4201_average_temperature_info(hMP4201_t *mp4201, uint8_t count);
 
 
 void get_mp4201_MFR_CTRL1_reg_info(hMP4201_t *mp4201);

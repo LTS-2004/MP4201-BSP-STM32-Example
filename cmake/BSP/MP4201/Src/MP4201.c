@@ -1,9 +1,9 @@
-// /********************************************************************************
-// * @author: LTS
-// * @date: 25-7-19 下午1:52
-// * @version: 1.0
-// * @description:
-// ********************************************************************************/
+/********************************************************************************
+* @author: LTS
+* @date: 25-7-19 下午1:52
+* @version: 1.0
+* @description:
+********************************************************************************/
 
 #include "MP4201.h"
 
@@ -27,13 +27,53 @@ void get_mp4201_OTP_info(hMP4201_t *mp4201)
     get_MFR_OTP_revision_number_info(mp4201);
 }
 
-void get_mp4201_all_read_data_info(hMP4201_t *mp4201)
+/**
+ * @brief 获取MP4201的所有读数信息
+ * @param mp4201 mp4201 结构体指针
+ * @param count 读取次数
+ */
+void get_mp4201_all_read_data_info(hMP4201_t *mp4201, uint8_t count)
 {
-    get_mp4201_average_vin_info(mp4201);
-    get_mp4201_average_iin_info(mp4201);
-    get_mp4201_average_vout_info(mp4201);
-    get_mp4201_average_iout_info(mp4201);
-    get_mp4201_average_temperature_info(mp4201);
+	float vin_average         = 0.0f;
+	float iin_average         = 0.0f;
+	float vout_average        = 0.0f;
+	float iout_average        = 0.0f;
+	float temperature_average = 0.0f;
+
+    for (int i = 0; i < count; i++)
+    {
+        uint16_t vin         = 0;
+        uint16_t iin         = 0;
+        uint16_t vout        = 0;
+        uint16_t iout        = 0;
+        uint16_t temperature = 0;
+
+        MP4201_ReadWord(mp4201->Device_Address,READ_VIN_COMMAND_CODE, &vin);
+        MP4201_ReadWord(mp4201->Device_Address,READ_IIN_COMMAND_CODE, &iin);
+        MP4201_ReadWord(mp4201->Device_Address,READ_VOUT_COMMAND_CODE, &vout);
+    	MP4201_ReadWord(mp4201->Device_Address,READ_IOUT_COMMAND_CODE, &iout);
+    	MP4201_ReadWord(mp4201->Device_Address,READ_TEMPERATURE_COMMAND_CODE, &temperature);
+
+        vin_average 		+= (float)(vin & 0x3FF) * 0.0832f;
+        iin_average    		+= (float)(iin & 0x3FF) * 0.043f;
+        vout_average 	    += (float)(vout & 0x3FF) * 0.0832f;
+    	iout_average 	    += (float)(iout & 0x3FF) * 0.043f;
+    	temperature_average += -272.48f + 1.07f * (float)temperature;
+
+		HAL_Delay(2);
+    }
+
+    vin_average         /= (float)count;
+    iin_average         /= (float)count;
+    vout_average        /= (float)count;
+    iout_average 	    /= (float)count;
+    temperature_average /= (float)count;
+
+    mp4201->read_info.Vin_read  	   = vin_average;
+    mp4201->read_info.Iin_read  	   = iin_average;
+    mp4201->read_info.Vout_read 	   = vout_average;
+    mp4201->read_info.Iout_read 	   = iout_average;
+    mp4201->read_info.Temperature_read = temperature_average;
 }
 
 void get_mp4201_all_info(hMP4201_t *mp4201)
@@ -47,8 +87,9 @@ void get_mp4201_all_info(hMP4201_t *mp4201)
     mp4201_read_battery_pre_charge_current_set(mp4201);
     get_mp4201_status_info(mp4201);
     get_mp4201_status_temperature_info(mp4201);
-    get_mp4201_all_read_data_info(mp4201);
+    get_mp4201_all_read_data_info(mp4201, 5);
     get_mp4201_OTP_info(mp4201);
+	get_mp4201_MFR_STATUS_MASK_reg_info(mp4201);
 }
 
 
@@ -89,10 +130,10 @@ void MP4201_Init(hMP4201_t *mp4201)
     get_mp4201_all_info(mp4201);
 
     mp4201_operation_set(mp4201,false);
-    mp4201_vout_set(mp4201, 5.0f);
+    mp4201_vout_set(mp4201, 12.0f);
     mp4201_vin_reg_thld_set(mp4201, 48.0f);
     mp4201_iin_oc_fault_limit_set(mp4201, 10.0f);
-    mp4201_iout_oc_fault_limit_set(mp4201, 2.0f);
+    mp4201_iout_oc_fault_limit_set(mp4201, 10.0f);
 	// mp4201_battery_pre_charge_current_set(mp4201,0.1f);
 	
     mp4201_DIR_set(mp4201, true);
