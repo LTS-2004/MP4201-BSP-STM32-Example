@@ -187,24 +187,16 @@ void get_mp4201_vin_info(hMP4201_t *mp4201)
     mp4201->read_info.Vin_read = (float)(vin & 0x3FF) * 0.0832f;
 }
 
-uint16_t get_mp4201_vin_reg_info(hMP4201_t *mp4201)
-{
-	uint16_t vin = 0;
-	MP4201_ReadWord(mp4201->Device_Address,READ_VIN_COMMAND_CODE, &vin);
-	return vin;
-}
-
-void get_mp4201_average_vin_info(hMP4201_t *mp4201, uint8_t count)
+void get_mp4201_average_vin_info(hMP4201_t *mp4201)
 {
     float vin_average = 0.0f;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < 5; i++)
     {
         uint16_t vin = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_VIN_COMMAND_CODE, &vin);
         vin_average += (float)(vin & 0x3FF) * 0.0832f;
-		HAL_Delay(2);
     }
-    vin_average /= (float)count;
+    vin_average /= 5.0f;
     mp4201->read_info.Vin_read = vin_average;
 }
 
@@ -215,26 +207,16 @@ void get_mp4201_iin_info(hMP4201_t *mp4201)
     mp4201->read_info.Iin_read = (float)(iin & 0x3FF) * 0.043f;
 }
 
-uint16_t get_mp4201_iin_reg_info(hMP4201_t *mp4201)
+void get_mp4201_average_iin_info(hMP4201_t *mp4201)
 {
-	uint16_t iin = 0;
-	MP4201_ReadWord(mp4201->Device_Address,READ_IIN_COMMAND_CODE, &iin);
-	return iin;
-}
-
-void get_mp4201_average_iin_info(hMP4201_t *mp4201, uint8_t count)
-{
-	
     float iin_average = 0.0f;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < 5; i++)
     {
         uint16_t iin = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_IIN_COMMAND_CODE, &iin);
-
         iin_average += (float)(iin & 0x3FF) * 0.043f;
-		HAL_Delay(2);
     }
-    iin_average /= (float)count;
+    iin_average /= 5.0f;
     mp4201->read_info.Iin_read = iin_average;
 }
 
@@ -245,24 +227,16 @@ void get_mp4201_vout_info(hMP4201_t *mp4201)
     mp4201->read_info.Vout_read = (float)(vout & 0x3FF) * 0.0832f;
 }
 
-uint16_t get_mp4201_vout_reg_info(hMP4201_t *mp4201)
-{
-	uint16_t vout = 0;
-	MP4201_ReadWord(mp4201->Device_Address,READ_VOUT_COMMAND_CODE, &vout);
-	return vout;
-}
-
-void get_mp4201_average_vout_info(hMP4201_t *mp4201, uint8_t count)
+void get_mp4201_average_vout_info(hMP4201_t *mp4201)
 {
     float vout_average = 0.0f;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < 5; i++)
     {
         uint16_t vout = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_VOUT_COMMAND_CODE, &vout);
         vout_average += (float)(vout & 0x3FF) * 0.0832f;
-		HAL_Delay(2);
     }
-    vout_average /= (float)count;
+    vout_average /= 5.0f;
     mp4201->read_info.Vout_read = vout_average;
 }
 
@@ -273,25 +247,16 @@ void get_mp4201_iout_info(hMP4201_t *mp4201)
     mp4201->read_info.Iout_read = (float)(iout & 0x3FF) * 0.043f;
 }
 
-uint16_t get_mp4201_iout_reg_info(hMP4201_t *mp4201)
-{
-	uint16_t iout = 0;
-	MP4201_ReadWord(mp4201->Device_Address,READ_IOUT_COMMAND_CODE, &iout);
-	return iout;
-}
-
-
-void get_mp4201_average_iout_info(hMP4201_t *mp4201, uint8_t count)
+void get_mp4201_average_iout_info(hMP4201_t *mp4201)
 {
     float iout_average = 0.0f;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < 5; i++)
     {
         uint16_t iout = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_IOUT_COMMAND_CODE, &iout);
         iout_average += (float)(iout & 0x3FF) * 0.043f;
-		HAL_Delay(2);
     }
-    iout_average /= (float)count;
+    iout_average /= 5.0f;
     mp4201->read_info.Iout_read = iout_average;
 }
 
@@ -302,17 +267,16 @@ void get_mp4201_temperature_info(hMP4201_t *mp4201)
     mp4201->read_info.Temperature_read = -272.48f + 1.07f * (float)temperature;
 }
 
-void get_mp4201_average_temperature_info(hMP4201_t *mp4201, uint8_t count)
+void get_mp4201_average_temperature_info(hMP4201_t *mp4201)
 {
     float temperature_average = 0.0f;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < 5; i++)
     {
         uint16_t temperature = 0;
         MP4201_ReadWord(mp4201->Device_Address,READ_TEMPERATURE_COMMAND_CODE, &temperature);
         temperature_average += -272.48f + 1.07f * (float)temperature;
-		HAL_Delay(2);
     }
-    temperature_average /= (float)count;
+    temperature_average /= 5.0f;
     mp4201->read_info.Temperature_read = temperature_average;
 }
 
@@ -346,7 +310,8 @@ void Reset_mp4201_MFR_CTRL1(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_CTRL1_reg(const hMP4201_MFR_CTRL1_t *MFR_CTRL1)
 {
-    uint8_t MFR_CTRL1_reg_value = 0x09;
+	uint8_t MFR_CTRL1_reg_value = 0x00;
+//    uint8_t MFR_CTRL1_reg_value = 0x09;
     MFR_CTRL1_reg_value = MFR_CTRL1_reg_value | MFR_CTRL1->DIR_CONFIG << 7;
     MFR_CTRL1_reg_value = MFR_CTRL1_reg_value | MFR_CTRL1->Input_UVLO_SEL << 5;
     MFR_CTRL1_reg_value = MFR_CTRL1_reg_value | MFR_CTRL1->GPIO1_GATE_EN << 4;
@@ -431,7 +396,8 @@ void Reset_mp4201_MFR_CTRL2(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_CTRL2_reg(const hMP4201_MFR_CTRL2_t *MFR_CTRL2)
 {
-    uint8_t MFR_CTRL2_reg_value = 0x28;
+	uint8_t MFR_CTRL2_reg_value = 0x00;
+//    uint8_t MFR_CTRL2_reg_value = 0x28;
     MFR_CTRL2_reg_value = MFR_CTRL2_reg_value | MFR_CTRL2->DISCHARGER_EN << 5;
     MFR_CTRL2_reg_value = MFR_CTRL2_reg_value | MFR_CTRL2->Discharge_current_select << 3;
     MFR_CTRL2_reg_value = MFR_CTRL2_reg_value | MFR_CTRL2->Line_compensation_select;
@@ -493,7 +459,8 @@ void Reset_mp4201_MFR_OCP_CTRL(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_OCP_CTRL_reg(const hMP4201_MFR_OCP_CTRL_t *MFR_OCP_CTRL)
 {
-    uint8_t MFR_OCP_CTRL_reg_value = 0x60;
+	uint8_t MFR_OCP_CTRL_reg_value = 0x00;
+//    uint8_t MFR_OCP_CTRL_reg_value = 0x60;
     MFR_OCP_CTRL_reg_value = MFR_OCP_CTRL_reg_value | MFR_OCP_CTRL->Switching_current_limit_value << 4;
     MFR_OCP_CTRL_reg_value = MFR_OCP_CTRL_reg_value | MFR_OCP_CTRL->Rsense1_value << 2;
     MFR_OCP_CTRL_reg_value = MFR_OCP_CTRL_reg_value | MFR_OCP_CTRL->Rsense2_value;
@@ -581,7 +548,8 @@ void Reset_mp4201_MFR_CTRL3(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_CTRL3_reg(const hMP4201_MFR_CTRL3_t *MFR_CTRL3)
 {
-    uint8_t MFR_CTRL3_reg_value = 0x87;
+	uint8_t MFR_CTRL3_reg_value = 0x00;
+//    uint8_t MFR_CTRL3_reg_value = 0x87;
     MFR_CTRL3_reg_value = MFR_CTRL3_reg_value | MFR_CTRL3->OUT_CC_EN << 7;
     MFR_CTRL3_reg_value = MFR_CTRL3_reg_value | MFR_CTRL3->IN_CC_EN << 6;
     MFR_CTRL3_reg_value = MFR_CTRL3_reg_value | MFR_CTRL3->ADC_FORCED_ON << 5;
@@ -675,7 +643,8 @@ void Reset_mp4201_MFR_CTRL4(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_CTRL4_reg(const hMP4201_MFR_CTRL4_t *MFR_CTRL4)
 {
-    uint8_t MFR_CTRL4_reg_value = 0x10;
+	uint8_t MFR_CTRL4_reg_value = 0x00;
+//    uint8_t MFR_CTRL4_reg_value = 0x10;
     MFR_CTRL4_reg_value = MFR_CTRL4_reg_value | MFR_CTRL4->Battery_Charging_EN << 7;
     MFR_CTRL4_reg_value = MFR_CTRL4_reg_value | MFR_CTRL4->Input_CC_blank_time_value  << 5;
     MFR_CTRL4_reg_value = MFR_CTRL4_reg_value | MFR_CTRL4->Pre_Charge_EN << 4;
@@ -756,7 +725,8 @@ void Reset_mp4201_MFR_CTRL5(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_CTRL5_reg(const hMP4201_MFR_CTRL5_t *MFR_CTRL5)
 {
-    uint8_t MFR_CTRL5_reg_value = 0x61;
+	uint8_t MFR_CTRL5_reg_value = 0x61;
+//    uint8_t MFR_CTRL5_reg_value = 0x00;
     MFR_CTRL5_reg_value = MFR_CTRL5_reg_value | MFR_CTRL5->Slew_rate_value  << 6;
     MFR_CTRL5_reg_value = MFR_CTRL5_reg_value | MFR_CTRL5->Slew_fall_value << 4;
     MFR_CTRL5_reg_value = MFR_CTRL5_reg_value | MFR_CTRL5->Termination_current_value;
@@ -819,7 +789,8 @@ void Reset_mp4201_MFR_OVP_CTRL(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_OVP_CTRL_reg(const hMP4201_MFR_OVP_CTRL_t *MFR_OVP_CTRL)
 {
-    uint8_t MFR_OVP_CTRL_reg_value = 0x61;
+	uint8_t MFR_OVP_CTRL_reg_value = 0x00;
+//    uint8_t MFR_OVP_CTRL_reg_value = 0x61;
     MFR_OVP_CTRL_reg_value = MFR_OVP_CTRL_reg_value | MFR_OVP_CTRL->VIN_REG_EN << 7;
     MFR_OVP_CTRL_reg_value = MFR_OVP_CTRL_reg_value | MFR_OVP_CTRL->ABS_VOUT_OVP_value << 4;
     MFR_OVP_CTRL_reg_value = MFR_OVP_CTRL_reg_value | MFR_OVP_CTRL->VOUT_OVP_EN << 3;
@@ -928,7 +899,8 @@ void Reset_mp4201_MFR_STATUS_MASK(hMP4201_t *mp4201)
 
 uint8_t transfer_mp4201_MFR_STATUS_MASK_reg(const hMP4201_MFR_STATUS_MASK_t *MFR_STATUS_MASK)
 {
-    uint8_t MFR_STATUS_MASK_reg_value = 0xBF;
+	uint8_t MFR_STATUS_MASK_reg_value = 0x00;
+//    uint8_t MFR_STATUS_MASK_reg_value = 0xBF;
 
     MFR_STATUS_MASK_reg_value = MFR_STATUS_MASK_reg_value | MFR_STATUS_MASK->VOUT_MASK << 7;
     MFR_STATUS_MASK_reg_value = MFR_STATUS_MASK_reg_value | MFR_STATUS_MASK->SCP_MASK << 6;
